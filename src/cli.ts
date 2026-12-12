@@ -53,8 +53,15 @@ export const replOptions: ReplOptions = {
         return undefined;
       }
 
+      let parsedCode: any;
+      // If the code already starts with 'ask {', parse it directly without wrapping
+      if (code.trim().startsWith('ask')) {
+        parsedCode = askscript.parse(code);
+      } else {
+        parsedCode = askscript.parse(`ask {\n${code}\n}`);
+      }
+
       try {
-        const parsedCode = askscript.parse(`ask {\n${code}\n}`);
         const { type, value } = await run(options, parsedCode);
         console.log(
           chalk.blueBright(type.name),
